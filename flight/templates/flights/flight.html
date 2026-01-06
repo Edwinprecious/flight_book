@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Flight Details</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <style>
+        body{
+            padding: 20px;
+            background-color: aliceblue;
+        }
+        h1, h2 {
+            margin-bottom: 20px;
+        }
+        .card {
+            margin-bottom: 20px;
+        }
+        .btn-primary {
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <!-- <div class="container">
+        <div class="row">
+            <div class="col-md-8 offset-md-2">
+
+            </div>
+
+        </div> -->
+
+    </div>
+    <h1>Flight Details</h1>
+
+    <h2>Flight {{ flight.id }}: {{ flight.origin }} → {{ flight.destination }}</h2>
+    <p><strong>Duration:</strong> {{ flight.duration }} minutes</p>
+
+    <hr>
+
+    <h3>Passengers on this flight:</h3>
+    {% if passengers %}
+        <ul>
+            {% for passenger in passengers %}
+                <li>{{ passenger.first_name }} {{ passenger.last_name }}</li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No passengers yet.</p>
+    {% endif %}
+
+    <hr>
+
+    <h3>People not on this flight:</h3>
+    {% if non_passengers %}
+        <ul>
+            {% for passenger in non_passengers %}
+                <li>{{ passenger.first_name }} {{ passenger.last_name }}</li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>All passengers are already on this flight.</p>
+    {% endif %}
+
+    <hr>
+    <div class="card col-6">
+        <div class="card-header">
+            <h2>Add a Passenger</h2>
+        </div>
+
+    <div class="card-body">
+        <form action="{% url 'book' flight.id %}" method="post">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="passenger">Select Passenger </label>
+                <select name="passenger" id="passenger" class="form-control">
+                    {% if non_passengers %}
+                    {% for passenger in non_passengers %}
+                        <option value="{{passenger.id}}">{{ passenger }}</option>
+                    {% endfor %}
+                    {% else %}
+                    <option>No passenger Available</option>
+                    {% endif %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Add</button>
+        </form>
+
+    </div>
+    </div>
+    <hr>
+
+    <a href="{% url 'home' %}">Back to flight list</a>
+</body>
+</html>

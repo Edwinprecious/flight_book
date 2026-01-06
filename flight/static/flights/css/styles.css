@@ -1,0 +1,25 @@
+/* Pagination link colors */
+.pagination .page-link {
+    color: #198754;              /* Bootstrap green */
+    border-color: #198754;
+}
+
+.pagination .page-link:hover {
+    background-color: #198754;
+    color: #fff;
+    border-color: #198754;
+}
+
+/* Active page */
+.pagination .active .page-link {
+    background-color: #198754;
+    border-color: #198754;
+    color: #fff;
+}
+
+/* Disabled buttons */
+.pagination .disabled .page-link {
+    color: #6c757d;
+    border-color: #198754;
+}
+

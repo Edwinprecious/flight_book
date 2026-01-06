@@ -1,0 +1,234 @@
+{% extends 'flights/layout.html' %}
+{% load static %}
+
+{% block title %}Book a Flight{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="card shadow-lg border-0">
+        <div class="card-body p-4">
+            <h2 class="mb-4 fw-bold text-success text-center">Book a Flight</h2>
+            <form method="GET" action="{% url 'search_flights' %}">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Trip Type</label>
+                        <select class="form-select" name="trip_type">
+                            <option value="return">Return</option>
+                            <option value="oneway">One Way</option>
+                            <option value="multicity">Multi-city</option>
+                        </select>
+                    </div>
+                    
+                    <!-- <div class="col-md-4 position-relative">
+                        <label for="departure" class="form-label">Departure Airport</label>
+                        <option value=""></option>
+                        <input 
+                            type="text" 
+                            class="form-control"
+                            id="departure" 
+                            name="departure"
+                            placeholder="City or Code"
+                            autocomplete="off"
+                            hx-get="{% url 'search_airports' %}?field=departure"
+                            hx-trigger="keyup changed delay:300ms"
+                            hx-target="#departure-results"
+                            hx-include="[name='departure']"
+                            required
+                           
+                        >
+                        <div id="departure-results" class="autocomplete-results"></div>
+                    </div>
+                    
+                    <div class="col-md-4 position-relative">
+                        <label for="arrival" class="form-label">Arrival Airport</label>
+                        
+                        <input 
+                            type="text" 
+                            class="form-control" 
+                            id="arrival" 
+                            name="arrival"
+                            placeholder="City or Code"
+                            autocomplete="off"
+                            hx-get="{% url 'search_airports' %}?field=arrival"
+                            hx-trigger="keyup changed delay:300ms"
+                            hx-target="#arrival-results"
+                            hx-include="[name='arrival']"
+                            required
+                        >
+                        <div id="arrival-results" class="autocomplete-results"></div>
+                    </div> -->
+                    
+                    <!-- Departure input -->
+<div class="col-md-4 position-relative">
+    <label for="departure" class="form-label">Departure Airport</label>
+    <input 
+        type="text" 
+        class="form-control"
+        id="departure" 
+        name="departure"
+        placeholder="City or Code"
+        autocomplete="off"
+        hx-get="{% url 'search_airports' %}"
+        hx-trigger="keyup changed delay:300ms"
+        hx-target="#departure-results"
+        hx-vals='js:{q: document.getElementById("departure").value, field: "departure"}'
+        required
+    >
+    <div id="departure-results" class="autocomplete-results"></div>
+</div>
+
+<!-- Arrival input -->
+<div class="col-md-4 position-relative">
+    <label for="arrival" class="form-label">Arrival Airport</label>
+    <input 
+        type="text" 
+        class="form-control" 
+        id="arrival" 
+        name="arrival"
+        placeholder="City or Code"
+        autocomplete="off"
+        hx-get="{% url 'search_airports' %}"
+        hx-trigger="keyup changed delay:300ms"
+        hx-target="#arrival-results"
+        hx-vals='js:{q: document.getElementById("arrival").value, field: "arrival"}'
+        required
+    >
+    <div id="arrival-results" class="autocomplete-results"></div>
+</div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Departing</label>
+                        <input type="date" class="form-control" name="departing" required>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label">Returning (optional)</label>
+                        <input type="date" class="form-control" name="returning">
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <label class="form-label">Passengers</label>
+                        <input type="number" class="form-control" name="passengers" min="1" max="9" value="1" required>
+                    </div>
+                    
+                    <div class="col-md-4">
+                        <label class="form-label">Class</label>
+                        <select class="form-select" name="class">
+                            <option value="economy">Economy Class</option>
+                            <option value="business">Business Class</option>
+                            <option value="first">First Class</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-4">
+                    <button type="submit" class="btn btn-success btn-lg px-5">Search Flights</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="container my-5">
+        <div class="card shadow-lg border-0">
+            <div class="card-body p-4">
+                <h4 class="card-title text-success fw-bold mb-3">How to book a flight with us</h4>
+
+                <h5 class="fw-semibold">Book a flight ticket online</h5>
+                <p class="text-muted">
+                    To find the right air ticket for your trip, just enter the location you're flying from and your flight destination. Enter your dates, class of travel and the number of passengers. Select <strong>'Search Flights'</strong> to continue with the online flight booking process and book a flight ticket that suits your travel plans.
+                </p>
+
+                <h5 class="fw-semibold mt-4">Compare flight ticket fares</h5>
+                <p class="text-muted">
+                    Choose from a range of fares that give you more benefits on your journey. You can select options with more baggage allowance, free seat selection, and flexibility to change your travel dates. Some fares also offer upgrades and extra Skywards Miles.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.autocomplete-results {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border: 1px solid #ddd;
+    border-top: none;
+    max-height: 200px;
+    overflow-y: auto;
+    z-index: 1000;
+    display: none;
+}
+
+.autocomplete-results.show {
+    display: block;
+}
+
+.autocomplete-item {
+    padding: 10px;
+    cursor: pointer;
+    border-bottom: 1px solid #eee;
+}
+
+.autocomplete-item:hover {
+    background-color: #f8f9fa;
+}
+</style>
+<!-- 
+<script>
+// Simple autocomplete handler
+document.addEventListener('htmx:afterSwap', function(evt) {
+    if (evt.detail.target.id === 'departure-results' || evt.detail.target.id === 'arrival-results') {
+        const results = evt.detail.target;
+        if (results.children.length > 0) {
+            results.classList.add('show');
+        } else {
+            results.classList.remove('show');
+        }
+    }
+});
+
+// Close autocomplete when clicking outside
+document.addEventListener('click', function(e) {
+    if (!e.target.closest('.autocomplete-results') && !e.target.closest('input[name="departure"]') && !e.target.closest('input[name="arrival"]')) {
+        document.querySelectorAll('.autocomplete-results').forEach(r => r.classList.remove('show'));
+    }
+});
+</script> -->
+
+<script>
+// Function to select an airport from autocomplete
+function selectAirport(field, city) {
+    const input = document.getElementById(field);
+    if (input) {
+        input.value = city;
+        // Hide the results
+        document.getElementById(field + '-results').classList.remove('show');
+    }
+}
+
+// Simple autocomplete handler
+document.addEventListener('htmx:afterSwap', function(evt) {
+    if (evt.detail.target.id === 'departure-results' || evt.detail.target.id === 'arrival-results') {
+        const results = evt.detail.target;
+        if (results.children.length > 0) {
+            results.classList.add('show');
+        } else {
+            results.classList.remove('show');
+        }
+    }
+});
+
+// Close autocomplete when clicking outside
+document.addEventListener('click', function(e) {
+    if (!e.target.closest('.autocomplete-results') && 
+        !e.target.closest('input[name="departure"]') && 
+        !e.target.closest('input[name="arrival"]')) {
+        document.querySelectorAll('.autocomplete-results').forEach(r => r.classList.remove('show'));
+    }
+});
+</script>
+
+{% endblock %}

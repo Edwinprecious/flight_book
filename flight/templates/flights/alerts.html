@@ -1,0 +1,85 @@
+{% extends 'flights/layout.html' %}
+{% block title %}Flight Alerts{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Flight Alerts & Notifications</h2>
+        <span class="badge bg-primary">{{ alerts.count }} alert(s)</span>
+    </div>
+
+    {% if alerts %}
+        <div class="row g-3">
+            {% for alert in alerts %}
+                <div class="col-12">
+                    <div class="card shadow-sm 
+                        {% if alert.alert_type == 'delay' %}border-warning
+                        {% elif alert.alert_type == 'cancellation' %}border-danger
+                        {% else %}border-info{% endif %}">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h5 class="mb-2">
+                                        {% if alert.alert_type == 'delay' %}
+                                            <span class="badge bg-warning text-dark">⚠️ Delayed</span>
+                                        {% elif alert.alert_type == 'cancellation' %}
+                                            <span class="badge bg-danger">❌ Cancelled</span>
+                                        {% elif alert.alert_type == 'gate_change' %}
+                                            <span class="badge bg-info">🚪 Gate Change</span>
+                                        {% elif alert.alert_type == 'time_change' %}
+                                            <span class="badge bg-primary">🕐 Time Change</span>
+                                        {% endif %}
+                                        {{ alert.flight.flight_number }}
+                                    </h5>
+                                    
+                                    <p class="mb-2">
+                                        <strong>Route:</strong> 
+                                        {{ alert.flight.origin.city }} ({{ alert.flight.origin.code }}) → 
+                                        {{ alert.flight.destination.city }} ({{ alert.flight.destination.code }})
+                                    </p>
+                                    
+                                    <p class="mb-2">
+                                        <strong>Scheduled:</strong> 
+                                        {{ alert.flight.departure_time|date:"D, M d, Y - H:i" }}
+                                    </p>
+                                    
+                                    <div class="alert alert-light mb-0">
+                                        <strong>Message:</strong> {{ alert.message }}
+                                    </div>
+                                </div>
+                                
+                                <small class="text-muted">{{ alert.created_at|timesince }} ago</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-success text-center py-5">
+            <h4>✅ All Clear!</h4>
+            <p class="mb-0">You have no flight alerts at this time. All your flights are on schedule.</p>
+        </div>
+    {% endif %}
+
+    <div class="mt-4">
+        <div class="card bg-light">
+            <div class="card-body">
+                <h5 class="card-title">About Flight Alerts</h5>
+                <p class="card-text">
+                    We'll automatically notify you about any changes to your booked flights, including:
+                </p>
+                <ul>
+                    <li>Flight delays or cancellations</li>
+                    <li>Gate changes</li>
+                    <li>Departure/arrival time changes</li>
+                    <li>Important travel advisories</li>
+                </ul>
+                <p class="mb-0 small text-muted">
+                    💡 Tip: Enable email notifications in your profile to receive instant updates.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

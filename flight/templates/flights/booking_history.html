@@ -1,0 +1,123 @@
+{% extends 'flights/layout.html' %}
+{% block title %}My Bookings{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="mb-4">My Bookings</h2>
+
+    <!-- Upcoming Bookings -->
+    <div class="mb-5">
+        <h4 class="mb-3">Upcoming Flights</h4>
+        {% if upcoming_bookings %}
+            <div class="row g-4">
+                {% for booking in upcoming_bookings %}
+                    <div class="col-12">
+                        <div class="card shadow-sm">
+                            <div class="card-body">
+                                <div class="row align-items-center">
+                                    <div class="col-md-8">
+                                        <div class="d-flex justify-content-between align-items-start mb-2">
+                                            <div>
+                                                <h5 class="mb-1">
+                                                    <span class="badge bg-primary">{{ booking.booking_reference }}</span>
+                                                    {{ booking.flight.flight_number }}
+                                                </h5>
+                                                <small class="text-muted">
+                                                    Booked on {{ booking.booked_at|date:"M d, Y" }}
+                                                </small>
+                                            </div>
+                                            <span class="badge 
+                                                {% if booking.status == 'confirmed' %}bg-success
+                                                {% elif booking.status == 'pending' %}bg-warning
+                                                {% elif booking.status == 'cancelled' %}bg-danger
+                                                {% endif %}">
+                                                {{ booking.get_status_display }}
+                                            </span>
+                                        </div>
+
+                                        <div class="row text-center my-3">
+                                            <div class="col-4">
+                                                <h5>{{ booking.flight.departure_time|date:"H:i" }}</h5>
+                                                <p class="mb-0">{{ booking.flight.origin.city }}</p>
+                                                <small class="text-muted">{{ booking.flight.origin.code }}</small>
+                                            </div>
+                                            <div class="col-4">
+                                                <i class="text-muted">✈️</i>
+                                                <p class="small text-muted mb-0">{{ booking.flight.duration }} min</p>
+                                            </div>
+                                            <div class="col-4">
+                                                <h5>{{ booking.flight.arrival_time|date:"H:i" }}</h5>
+                                                <p class="mb-0">{{ booking.flight.destination.city }}</p>
+                                                <small class="text-muted">{{ booking.flight.destination.code }}</small>
+                                            </div>
+                                        </div>
+
+                                        <p class="mb-0 small">
+                                            <strong>Date:</strong> {{ booking.flight.departure_time|date:"D, M d, Y" }} | 
+                                            <strong>Passengers:</strong> {{ booking.passenger_count }} | 
+                                            <strong>Class:</strong> {{ booking.travel_class|title }}
+                                        </p>
+                                    </div>
+
+                                    <div class="col-md-4 text-center border-start">
+                                        <h4 class="text-success mb-2">${{ booking.total_price }}</h4>
+                                        <p class="text-muted small mb-3">{{ booking.miles_earned }} miles earned</p>
+                                        
+                                        {% if booking.status == 'confirmed' %}
+                                            <div class="d-grid gap-2">
+                                                <button class="btn btn-sm btn-outline-primary">View Details</button>
+                                                <form method="POST" action="{% url 'cancel_booking' booking.id %}" 
+                                                      onsubmit="return confirm('Are you sure you want to cancel this booking?');">
+                                                    {% csrf_token %}
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger w-100">Cancel Booking</button>
+                                                </form>
+                                            </div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-info">
+                <p class="mb-0">You have no upcoming flights. <a href="{% url 'home' %}">Book a flight now!</a></p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Past Bookings -->
+    <div>
+        <h4 class="mb-3">Past Flights</h4>
+        {% if past_bookings %}
+            <div class="row g-4">
+                {% for booking in past_bookings %}
+                    <div class="col-md-6">
+                        <div class="card shadow-sm">
+                            <div class="card-body">
+                                <h6 class="mb-2">
+                                    <span class="badge bg-secondary">{{ booking.booking_reference }}</span>
+                                    {{ booking.flight.flight_number }}
+                                </h6>
+                                <p class="mb-2 small">
+                                    {{ booking.flight.origin.code }} → {{ booking.flight.destination.code }}
+                                </p>
+                                <p class="text-muted small mb-0">
+                                    {{ booking.flight.departure_time|date:"M d, Y" }} | 
+                                    {{ booking.passenger_count }} passenger(s) | 
+                                    ${{ booking.total_price }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-secondary">
+                <p class="mb-0">No past bookings found.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

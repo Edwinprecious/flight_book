@@ -1,0 +1,162 @@
+{% extends 'flights/layout.html' %}
+{% block title %}Search Results{% endblock %}
+{% load static %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-2">Available Flights</h2>
+            <p class="text-muted mb-0">
+                {% if query.departure and query.arrival %}
+                    {{ query.departure }} → {{ query.arrival }}
+                {% endif %}
+                {% if query.departing %}
+                    on {{ query.departing }}
+                {% endif %}
+            </p>
+        </div>
+        <a href="{% url 'home' %}" class="btn btn-outline-secondary">New Search</a>
+    </div>
+
+    {% if flights %}
+        <!-- Exact matches -->
+        <div class="row g-4">
+            {% for flight in flights %}
+                <div class="col-12">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col-md-8">
+                                    <h5 class="card-title mb-3">
+                                        <span class="badge bg-primary">{{ flight.flight_number }}</span>
+                                        {{ flight.airline }}
+                                    </h5>
+                                    <div class="row text-center mb-3">
+                                        <div class="col-4">
+                                            <h4 class="mb-0">{{ flight.departure_time|date:"H:i" }}</h4>
+                                            <small class="text-muted">{{ flight.origin.code }}</small>
+                                            <p class="mb-0 fw-semibold">{{ flight.origin.city }}</p>
+                                        </div>
+                                        <div class="col-4">
+                                            ✈️
+                                            <p class="mb-0 small text-muted">{{ flight.duration }} min</p>
+                                        </div>
+                                        <div class="col-4">
+                                            <h4 class="mb-0">{{ flight.arrival_time|date:"H:i" }}</h4>
+                                            <small class="text-muted">{{ flight.destination.code }}</small>
+                                            <p class="mb-0 fw-semibold">{{ flight.destination.city }}</p>
+                                        </div>
+                                    </div>
+                                    <p class="mb-0 small">
+                                        <span class="badge bg-success">{{ flight.get_available_seats|default:"0" }} seats available</span>
+                                        {% if flight.is_delayed %}
+                                            <span class="badge bg-warning text-dark ms-2">Delayed</span>
+                                        {% endif %}
+                                    </p>
+                                </div>
+                                <div class="col-md-4 text-center border-start">
+                                    <h3 class="text-success mb-2">${{ flight.get_price }}</h3>
+                                    <p class="text-muted small mb-3">per person</p>
+                                    <a href="{% url 'confirm_booking' flight.id %}?passengers={{ query.passengers }}&class={{ query.travel_class }}" 
+                                       class="btn btn-success w-100">
+                                        Select Flight
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+
+    {% elif alternative_flights %}
+        <!-- Alternatives if no exact match -->
+        <div class="alert alert-info text-center py-3">
+            <h4>No flights found for {{ query.departing }}</h4>
+            <p>But here are other available flights on different dates:</p>
+        </div>
+
+        <div class="row g-4">
+            {% for flight in alternative_flights %}
+                <div class="col-12">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col-md-8">
+                                    <h5 class="card-title mb-3">
+                                        <span class="badge bg-secondary">{{ flight.flight_number }}</span>
+                                        {{ flight.airline }}
+                                    </h5>
+                                    <div class="row text-center mb-3">
+                                        <div class="col-4">
+                                            <h4 class="mb-0">{{ flight.departure_time|date:"H:i, M d" }}</h4>
+                                            <small class="text-muted">{{ flight.origin.code }}</small>
+                                            <p class="mb-0 fw-semibold">{{ flight.origin.city }}</p>
+                                        </div>
+                                        <div class="col-4">
+                                            ✈️
+                                            <p class="mb-0 small text-muted">{{ flight.duration }} min</p>
+                                        </div>
+                                        <div class="col-4">
+                                            <h4 class="mb-0">{{ flight.arrival_time|date:"H:i, M d" }}</h4>
+                                            <small class="text-muted">{{ flight.destination.code }}</small>
+                                            <p class="mb-0 fw-semibold">{{ flight.destination.city }}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 text-center border-start">
+                                    <h3 class="text-success mb-2">${{ flight.get_price }}</h3>
+                                    <p class="text-muted small mb-3">per person</p>
+                                    <a href="{% url 'confirm_booking' flight.id %}?passengers={{ query.passengers }}&class={{ query.travel_class }}" 
+                                       class="btn btn-outline-success w-100">
+                                        Select Alternative Flight
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+            {% if alternative_flights.has_other_pages %}
+                <nav aria-label="Alternative flights pagination">
+                <ul class="pagination justify-content-center">
+                    {% if alternative_flights.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ alternative_flights.previous_page_number }}">Previous</a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled "><span class="page-link">Previous</span></li>
+                    {% endif %}
+
+                    {% for num in alternative_flights.paginator.page_range %}
+                    {% if alternative_flights.number == num %}
+                        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                    {% else %}
+                        <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+                    {% endif %}
+                    {% endfor %}
+
+                    {% if alternative_flights.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ alternative_flights.next_page_number }}">Next</a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled"><span class="page-link">Next</span></li>
+                    {% endif %}
+                </ul>
+                </nav>
+            {% endif %}
+
+        </div>
+
+    {% else %}
+        <!-- No flights at all -->
+        <div class="alert alert-warning text-center py-5">
+            <h4>No flights found</h4>
+            <p>We couldn't find any flights matching your search criteria. Please try different dates or airports.</p>
+            <a href="{% url 'home' %}" class="btn btn-primary mt-3">Try Another Search</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+# Core Django
+Django>=4.2,<5.0
+
+# Database (if using PostgreSQL in production)
+# psycopg2-binary>=2.9
+
+# For environment variables (optional but recommended)
+# python-decouple>=3.8
+
+# For production deployment
+# gunicorn>=21.0
+# whitenoise>=6.5
+
+# For development
+# django-debug-toolbar>=4.2

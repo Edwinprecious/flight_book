@@ -1,0 +1,23 @@
+{% if messages %}
+    {% for msg in messages %}
+        <div class="mb-3 {% if msg.is_bot_response %}text-start{% else %}text-end{% endif %}">
+            <div class="d-inline-block {% if msg.is_bot_response %}bg-light{% else %}bg-success text-white{% endif %} rounded-3 p-3" 
+                 style="max-width: 75%;">
+                {% if msg.is_bot_response %}
+                    <strong class="text-success">🤖 Support Bot</strong>
+                {% else %}
+                    <strong>You</strong>
+                {% endif %}
+                <p class="mb-1 mt-2">{{ msg.message }}</p>
+                <small class="{% if msg.is_bot_response %}text-muted{% else %}text-white-50{% endif %}">
+                    {{ msg.created_at|date:"H:i" }}
+                </small>
+            </div>
+        </div>
+    {% endfor %}
+{% else %}
+    <div class="text-center text-muted py-5">
+        <h5>👋 Welcome to Support Chat!</h5>
+        <p>Ask me anything about flights, bookings, or your account.</p>
+    </div>
+{% endif %}

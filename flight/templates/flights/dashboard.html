@@ -1,0 +1,163 @@
+{% extends 'flights/layout.html' %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="mb-4">My Dashboard</h2>
+
+    <!-- Stats Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="card text-center shadow-sm h-100">
+                <div class="card-body">
+                    <div class="display-4 text-primary mb-2">{{ total_bookings }}</div>
+                    <h6 class="text-muted">Total Bookings</h6>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card text-center shadow-sm h-100">
+                <div class="card-body">
+                    <div class="display-4 text-success mb-2">{{ upcoming_trips }}</div>
+                    <h6 class="text-muted">Upcoming Trips</h6>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card text-center shadow-sm h-100">
+                <div class="card-body">
+                    <div class="display-4 text-info mb-2">{{ total_miles }}</div>
+                    <h6 class="text-muted">Reward Miles</h6>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3">
+            <div class="card text-center shadow-sm h-100">
+                <div class="card-body">
+                    <div class="display-4 text-warning mb-2">${{ total_spent }}</div>
+                    <h6 class="text-muted">Total Spent</h6>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Bookings -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Recent Bookings</h5>
+                </div>
+                <div class="card-body p-0">
+                    {% if recent_bookings %}
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Reference</th>
+                                        <th>Flight</th>
+                                        <th>Route</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                        <th>Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for booking in recent_bookings %}
+                                        <tr>
+                                            <td><span class="badge bg-secondary">{{ booking.booking_reference }}</span></td>
+                                            <td>{{ booking.flight.flight_number }}</td>
+                                            <td>{{ booking.flight.origin.code }} → {{ booking.flight.destination.code }}</td>
+                                            <td>{{ booking.flight.departure_time|date:"M d, Y" }}</td>
+                                            <td>
+                                                <span class="badge 
+                                                    {% if booking.status == 'confirmed' %}bg-success
+                                                    {% elif booking.status == 'pending' %}bg-warning
+                                                    {% elif booking.status == 'cancelled' %}bg-danger
+                                                    {% else %}bg-secondary{% endif %}">
+                                                    {{ booking.get_status_display }}
+                                                </span>
+                                            </td>
+                                            <td>${{ booking.total_price }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="p-4 text-center text-muted">
+                            <p class="mb-0">No bookings yet. <a href="{% url 'home' %}">Book your first flight!</a></p>
+                        </div>
+                    {% endif %}
+                </div>
+                {% if recent_bookings %}
+                    <div class="card-footer bg-white text-center">
+                        <a href="{% url 'booking_history' %}" class="btn btn-sm btn-outline-primary">View All Bookings</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <!-- Quick Actions -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'home' %}" class="btn btn-success">
+                            🔍 Search Flights
+                        </a>
+                        <a href="{% url 'booking_history' %}" class="btn btn-outline-primary">
+                            📋 My Bookings
+                        </a>
+                        <a href="{% url 'flight_alerts' %}" class="btn btn-outline-warning">
+                            🔔 Flight Alerts
+                        </a>
+                        <a href="{% url 'chatbot' %}" class="btn btn-outline-info">
+                            💬 Support Chat
+                        </a>
+                        <a href="{% url 'profile' %}" class="btn btn-outline-secondary">
+                            👤 My Profile
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Miles Progress -->
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0">Rewards Progress</h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        <h3 class="text-primary">{{ total_miles }}</h3>
+                        <p class="text-muted mb-0">Total Miles</p>
+                    </div>
+                    
+                   <div class="progress mb-3" style="height: 25px;">
+                        {% widthratio total_miles 10000 100 as progress %}
+                        <div class="progress-bar bg-success" 
+                            role="progressbar" 
+                            style="width:('{% if progress > 100 %}100{% else %}{{ progress }}{% endif %}%')">
+                            {% if progress > 100 %}100{% else %}{{ progress }}{% endif %}%
+                        </div>
+                   </div>
+                    
+                    <small class="text-muted">
+                        {% if total_miles < 10000 %}
+                            Earn {{ 10000|add:"-"|add:total_miles }} more miles to reach Bronze status!
+                        {% else %}
+                            🎉 Congratulations! You've reached Bronze status!
+                        {% endif %}
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

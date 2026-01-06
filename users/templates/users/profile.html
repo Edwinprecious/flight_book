@@ -1,0 +1,127 @@
+{% extends 'flights/layout.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3">
+            <div class="list-group shadow-sm">
+                <a href="#personal-info" class="list-group-item list-group-item-action active" data-bs-toggle="list">Personal Info</a>
+                <a href="#preferences" class="list-group-item list-group-item-action" data-bs-toggle="list">Travel Preferences</a>
+                <a href="#payment" class="list-group-item list-group-item-action" data-bs-toggle="list">Payment Methods</a>
+                <a href="#security" class="list-group-item list-group-item-action" data-bs-toggle="list">Security Settings</a>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="col-md-9">
+            <div class="tab-content">
+                <!-- Personal Info -->
+                <div class="tab-pane fade show active" id="personal-info">
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-body">
+                            <h4 class="card-title">Personal Information</h4>
+                            <form method="post" action="{% url 'profile' %}">
+                                {% csrf_token %}
+                                <div class="mb-3">
+                                    <label class="form-label">First Name</label>
+                                    <input type="text" class="form-control" name="first_name" value="{{ user.first_name }}">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Last Name</label>
+                                    <input type="text" class="form-control" name="last_name" value="{{ user.last_name }}">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Email</label>
+                                    <input type="email" class="form-control" name="email" value="{{ user.email }}">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Phone</label>
+                                    <input type="text" class="form-control" name="phone" value="{{ profile.phone }}">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Passport Number</label>
+                                    <input type="text" class="form-control" name="passport_number" value="{{ profile.passport_number }}">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Frequent Flyer Number</label>
+                                    <input type="text" class="form-control" name="frequent_flyer_number" value="{{ profile.frequent_flyer_number }}">
+                                </div>
+                                <button type="submit" class="btn btn-success">Save Changes</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Travel Preferences -->
+                <div class="tab-pane fade" id="preferences">
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-body">
+                            <h4 class="card-title">Travel Preferences</h4>
+                            <form method="post" action="{% url 'profile' %}">
+                                <!-- seat/meal preference fields -->
+                                {% csrf_token %}
+                                <div class="mb-3">
+                                    <label class="form-label">Seat Preference</label>
+                                    <select class="form-select" name="seat_preference">
+                                        <option value="aisle">Aisle</option>
+                                        <option value="window">Window</option>
+                                        <option value="middle">Middle</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Meal Preference</label>
+                                    <select class="form-select" name="meal_preference">
+                                        <option value="standard">Standard</option>
+                                        <option value="vegetarian">Vegetarian</option>
+                                        <option value="vegan">Vegan</option>
+                                        <option value="halal">Halal</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-success">Update Preferences</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Methods -->
+                <div class="tab-pane fade" id="payment">
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-body">
+                            <h4 class="card-title">Payment Methods</h4>
+                            <p>Saved cards and payment options go here.</p>
+                            <button class="btn btn-outline-success">Add New Card</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Security Settings -->
+                <div class="tab-pane fade" id="security">
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-body">
+                            <h4 class="card-title">Security Settings</h4>
+                            <form method="post" action="{% url 'update_password' %}">
+                                
+                                {% csrf_token %}
+                                <div class="mb-3">
+                                    <label for="current_password" class="form-label">Current Password</label>
+                                    <input type="password" class="form-control" id="current_password" name="current_password">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="new_password" class="form-label">New Password</label>
+                                    <input type="password" class="form-control" id="new_password" name="new_password">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="confirm_password" class="form-label">Confirm New Password</label>
+                                    <input type="password" class="form-control" id="confirm_password" name="confirm_password">
+                                </div>
+                                <button type="submit" class="btn btn-danger">Change Password</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

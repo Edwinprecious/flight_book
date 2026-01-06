@@ -1,0 +1,21 @@
+<!-- {% for airport in results %}
+    <div class="autocomplete-item"
+         onclick="document.getElementById('{{ field }}').value='{{ airport.city }} ({{ airport.code }})';
+                  document.getElementById('{{ field }}-results').classList.remove('show');">
+        {{ airport.city }} – {{ airport.country }} ({{ airport.code }})
+    </div>
+{% empty %}
+    <div class="autocomplete-item text-muted">No matches found</div>
+{% endfor %} -->
+
+<!-- v2 -->
+ <!-- flights/partials/airport_results.html -->
+{% for airport in results %}
+    <div class="autocomplete-item" 
+         onclick="selectAirport('{{ field }}', '{{ airport.city }}')">
+        <strong>{{ airport.city }}</strong>
+        <span class="text-muted">({{ airport.code }})</span>
+    </div>
+{% empty %}
+    <div class="autocomplete-item text-muted">No airports found</div>
+{% endfor %}
